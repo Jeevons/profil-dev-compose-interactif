@@ -26,6 +26,7 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.OutlinedTextField
+import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -76,12 +77,6 @@ fun EcranProfil(
             onFavoriteClick = onFavoriteClick,
             contact = contact,
             disponibilite = disponibilite,
-            onContacterClick = {
-                // La zone de contact sera rendue interactive a l'etape suivante
-            },
-            onDisponibiliteClick = {
-                // Pas de logique supplementaire pour le moment
-            },
             // padding externe : espace autour de la fiche
             modifier = Modifier
                 .fillMaxWidth()
@@ -106,8 +101,6 @@ fun FicheProfil(
     onFavoriteClick: (Int) -> Unit,
     contact: String,
     disponibilite: String,
-    onContacterClick: () -> Unit,
-    onDisponibiliteClick: () -> Unit,
     modifier: Modifier = Modifier
 ) {
     Surface(
@@ -206,24 +199,10 @@ fun FicheProfil(
                 }
             }
 
-            InfoSecondaire(
-                titre = "Contact",
-                valeur = contact,
+            ContactProfil(
+                contact = contact,
+                disponibilite = disponibilite,
                 modifier = Modifier.padding(top = 16.dp)
-            )
-
-            ZoneDisponibilite(
-                texte = disponibilite,
-                onClick = onDisponibiliteClick,
-                modifier = Modifier.padding(top = 12.dp)
-            )
-
-            BoutonAction(
-                texte = "Me contacter",
-                onClick = onContacterClick,
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .padding(top = 16.dp)
             )
         }
     }
@@ -349,11 +328,10 @@ fun InfoSecondaire(titre: String, valeur: String, modifier: Modifier = Modifier)
     )
 }
 
-// La Surface cliquable gere elle-meme le role de bouton pour l'accessibilite
+// La disponibilite est une information, affichee avec le contact.
 @Composable
-fun ZoneDisponibilite(texte: String, onClick: () -> Unit, modifier: Modifier = Modifier) {
+fun ZoneDisponibilite(texte: String, modifier: Modifier = Modifier) {
     Surface(
-        onClick = onClick,
         color = MaterialTheme.colorScheme.secondaryContainer,
         contentColor = MaterialTheme.colorScheme.onSecondaryContainer,
         shape = MaterialTheme.shapes.small,
@@ -387,7 +365,7 @@ fun BoutonAction(texte: String, onClick: () -> Unit, modifier: Modifier = Modifi
 }
 
 @Preview(
-    name = "Profil clair",
+    name = "Profil clair - tous les projets",
     showBackground = true,
     widthDp = 360,
     heightDp = 800,
@@ -395,27 +373,30 @@ fun BoutonAction(texte: String, onClick: () -> Unit, modifier: Modifier = Modifi
 )
 @Composable
 fun ProfilChefDeProjetPreview() {
-    ProfilDevTheme {
-        EcranProfil(
-            nom = "Jeevons Eya-Jr Iq",
-            role = "Chef de projet IT",
-            description = "Passionné de technologie et d'astronomie. Je travaille comme chef de projet IT chez Laval Europe.",
-            competences = listOf("Gestion de projet", "Kotlin", "Git", "CI/CD", "Docker"),
-            projets = projetsDuProfil(),
-            searchQuery = "",
-            onSearchQueryChange = {},
-            showOnlyFavorites = false,
-            onToggleFavoriteFilter = {},
-            favoriteProjectIds = emptyList(),
-            onFavoriteClick = {},
-            contact = "linkedin.com/in/jeevons-e-3660a7297",
-            disponibilite = "Ouvert aux échanges sur de nouveaux projets"
-        )
+    ProfilDevTheme(darkTheme = false) {
+        Scaffold { innerPadding ->
+            EcranProfil(
+                nom = "Jeevons Eya-Jr Iq",
+                role = "Chef de projet IT",
+                description = "Passionné de technologie et d'astronomie. Je travaille comme chef de projet IT chez Laval Europe.",
+                competences = listOf("Gestion de projet", "Kotlin", "Git", "CI/CD", "Docker"),
+                projets = projetsDuProfil(),
+                searchQuery = "",
+                onSearchQueryChange = {},
+                showOnlyFavorites = false,
+                onToggleFavoriteFilter = {},
+                favoriteProjectIds = emptyList(),
+                onFavoriteClick = {},
+                contact = "linkedin.com/in/jeevons-e-3660a7297",
+                disponibilite = "Ouvert aux échanges sur de nouveaux projets",
+                modifier = Modifier.padding(innerPadding)
+            )
+        }
     }
 }
 
 @Preview(
-    name = "Profil sombre",
+    name = "Profil sombre - recherche et favoris",
     showBackground = true,
     widthDp = 360,
     heightDp = 800,
@@ -423,28 +404,31 @@ fun ProfilChefDeProjetPreview() {
 )
 @Composable
 fun ProfilFullStackPreview() {
-    ProfilDevTheme {
-        EcranProfil(
-            nom = "Camille Martin",
-            role = "Développeuse full-stack",
-            description = "Je travaille sur des applis web de A à Z, du back au front. J'aime quand le code est simple à relire.",
-            competences = listOf("JavaScript", "React", "Node.js", "PostgreSQL"),
-            projets = listOf(
-                Projet(
-                    id = 3,
-                    titre = "Portfolio (exemple)",
-                    description = "Un site pour présenter des projets web.",
-                    technologies = "JavaScript, React"
-                )
-            ),
-            searchQuery = "",
-            onSearchQueryChange = {},
-            showOnlyFavorites = false,
-            onToggleFavoriteFilter = {},
-            favoriteProjectIds = emptyList(),
-            onFavoriteClick = {},
-            contact = "camille.martin@exemple.fr",
-            disponibilite = "Pas disponible en ce moment"
-        )
+    ProfilDevTheme(darkTheme = true) {
+        Scaffold { innerPadding ->
+            EcranProfil(
+                nom = "Camille Martin",
+                role = "Développeuse full-stack",
+                description = "Je travaille sur des applis web de A à Z, du back au front. J'aime quand le code est simple à relire.",
+                competences = listOf("JavaScript", "React", "Node.js", "PostgreSQL"),
+                projets = listOf(
+                    Projet(
+                        id = 3,
+                        titre = "Portfolio (exemple)",
+                        description = "Un site pour présenter des projets web.",
+                        technologies = "JavaScript, React"
+                    )
+                ),
+                searchQuery = "React",
+                onSearchQueryChange = {},
+                showOnlyFavorites = true,
+                onToggleFavoriteFilter = {},
+                favoriteProjectIds = listOf(3),
+                onFavoriteClick = {},
+                contact = "camille.martin@exemple.fr",
+                disponibilite = "Pas disponible en ce moment",
+                modifier = Modifier.padding(innerPadding)
+            )
+        }
     }
 }

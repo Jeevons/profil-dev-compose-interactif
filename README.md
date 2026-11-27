@@ -166,4 +166,21 @@ La section Projets contient un champ de recherche, un bouton pour basculer entre
 Chaque carte possède un bouton et un cœur vide ou plein pour afficher son état favori. Les icônes sont des ressources vectorielles locales, comme les icônes déjà présentes dans le projet.
 
 Le compteur est calculé avec la taille de la liste reçue : il n'a pas besoin d'un état supplémentaire. Un message indique quand la recherche ne donne aucun résultat ou quand aucun projet n'est favori.
-Le contact sera rendu interactif avec un petit état local à l'étape 3.
+L'étape 3 ci-dessous ajoute le petit état local pour la zone de contact.
+
+
+### Étape 3 : état local et previews de différents états
+
+`ContactProfil` possède un booléen `contactVisible`, conservé avec `rememberSaveable`. Le bouton « Afficher le contact » devient « Masquer le contact » et affiche les coordonnées et la disponibilité.
+Cet état est local parce qu'il concerne seulement l'ouverture de cette zone. Il n'a aucun effet sur la recherche, les favoris ou le filtrage des projets. `rememberSaveable` permet de conserver ce choix après une rotation.
+La disponibilité est une information affichée avec le contact, sans action au clic.
+
+L'écran principal reste stateless : l'état principal vient toujours de ses paramètres et de ses callbacks. Le petit état d'affichage est placé dans un composable enfant.
+
+Les deux previews de `EcranProfil.kt` appellent directement `EcranProfil`, sans ViewModel :
+
+- `ProfilChefDeProjetPreview` : thème clair, recherche vide, deux projets, aucun favori, filtre désactivé.
+- `ProfilFullStackPreview` : profil fictif en thème sombre, recherche « React », filtre favoris activé, projet déjà favori.
+
+Les valeurs de recherche et de favoris y sont fixes et les callbacks associés sont vides : ces previews servent à comparer le rendu de deux états. Le bouton du contact peut fonctionner en mode interactif car son état est local à `ContactProfil`.
+Pour tester toutes les interactions, lancer l'application avec ▶.
