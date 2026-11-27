@@ -135,3 +135,30 @@ Les données sont transmises aux composants réutilisables, comme `Competence` e
 
 - [Dépôt de cette version](https://github.com/Jeevons/profil-dev-compose-ui)
 - [Premier entraînement conservé](https://github.com/Jeevons/profil-dev-compose)
+
+
+---
+
+## Nouveau devoir : Profil développeur interactif
+
+Ce nouveau projet repart de la version UI ci-dessus, avec tout son historique Git. Le dépôt précédent est conservé pour sa notation.
+
+- [Nouveau dépôt public](https://github.com/Jeevons/profil-dev-compose-interactif)
+- [Version UI précédente](https://github.com/Jeevons/profil-dev-compose-ui)
+
+### Étape 1 : données et gestion de l'état
+
+Les projets ont maintenant un identifiant `id`. La fonction locale `projetsDuProfil()` fournit la même liste à l'interface existante et au ViewModel, sans dupliquer les données.
+
+`ProfileUiState` regroupe les projets affichés, le texte de recherche, le filtre « favoris uniquement » et les identifiants favoris.
+`ProfileViewModel` garde la liste complète et expose un `StateFlow` en lecture seule. Ses actions créent un nouvel état avec `update` et `copy`.
+
+La recherche porte sur le titre, les technologies et la description. Elle ignore les majuscules et les espaces au début ou à la fin de la saisie.
+Le filtre combine cette recherche avec les identifiants favoris. Retirer un favori recalcule aussi la liste visible : le projet disparaît si « favoris uniquement » est actif.
+Trois tests unitaires vérifient ces comportements.
+
+Les dépendances Lifecycle et ViewModel Compose sont alignées sur `2.9.4`, la version sélectionnée pour rester cohérente avec les bibliothèques Compose du projet.
+L'application possède un identifiant distinct (`com.example.profildev.interactif`) et le nom « Profil interactif » pour pouvoir être installée à côté de la version précédente.
+
+Pour cette première étape, le ViewModel est préparé et testé. Le branchement de l'écran à ce ViewModel est prévu à l'étape 2.
+Le dossier `.etapes/` sert au suivi local et est ignoré par Git.

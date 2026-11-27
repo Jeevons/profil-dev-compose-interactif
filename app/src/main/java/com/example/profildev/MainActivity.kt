@@ -54,18 +54,7 @@ class MainActivity : ComponentActivity() {
                         role = "Chef de projet IT",
                         description = "Passionné de technologie et d'astronomie. Je travaille comme chef de projet IT chez Laval Europe.",
                         competences = listOf("Gestion de projet", "Kotlin", "Git", "CI/CD", "Docker"),
-                        projets = listOf(
-                            Projet(
-                                titre = "Profil développeur",
-                                description = "Une fiche de présentation avec des composants réutilisables.",
-                                technologies = "Kotlin, Jetpack Compose"
-                            ),
-                            Projet(
-                                titre = "Product Explorer",
-                                description = "Un écran de détail pour présenter un produit.",
-                                technologies = "Kotlin, Jetpack Compose"
-                            )
-                        ),
+                        projets = projetsDuProfil(),
                         contact = "linkedin.com/in/jeevons-e-3660a7297",
                         disponibilite = "Ouvert aux échanges sur de nouveaux projets",
                         modifier = Modifier.padding(innerPadding)
@@ -349,18 +338,7 @@ fun ProfilChefDeProjetPreview() {
             role = "Chef de projet IT",
             description = "Passionné de technologie et d'astronomie. Je travaille comme chef de projet IT chez Laval Europe.",
             competences = listOf("Gestion de projet", "Kotlin", "Git", "CI/CD", "Docker"),
-            projets = listOf(
-                Projet(
-                    titre = "Profil développeur",
-                    description = "Une fiche de présentation avec des composants réutilisables.",
-                    technologies = "Kotlin, Jetpack Compose"
-                ),
-                Projet(
-                    titre = "Product Explorer",
-                    description = "Un écran de détail pour présenter un produit.",
-                    technologies = "Kotlin, Jetpack Compose"
-                )
-            ),
+            projets = projetsDuProfil(),
             contact = "linkedin.com/in/jeevons-e-3660a7297",
             disponibilite = "Ouvert aux échanges sur de nouveaux projets"
         )
@@ -384,6 +362,7 @@ fun ProfilFullStackPreview() {
             competences = listOf("JavaScript", "React", "Node.js", "PostgreSQL"),
             projets = listOf(
                 Projet(
+                    id = 3,
                     titre = "Portfolio (exemple)",
                     description = "Un site pour présenter des projets web.",
                     technologies = "JavaScript, React"

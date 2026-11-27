@@ -22,5 +22,5 @@ dependencyResolutionManagement {
     }
 }
 
-rootProject.name = "ProfilDev"
+rootProject.name = "ProfilDevInteractif"
 include(":app")
