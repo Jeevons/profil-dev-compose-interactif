@@ -1,3 +1,116 @@
+# Profil développeur interactif
+
+## Description de l'application
+
+Cette application Android est un petit portfolio réalisé avec Jetpack Compose. Elle présente mon profil, mes compétences et mes projets.
+On peut rechercher un projet par son titre, ses technologies ou sa description, le marquer comme favori et afficher seulement les favoris. Le nombre de projets visibles change avec la liste.
+Un bouton permet aussi d'afficher ou de masquer le contact et la disponibilité.
+
+Les projets sont écrits dans le code Kotlin. La recherche ignore les majuscules et les espaces au début ou à la fin du texte.
+Cette version reprend [le précédent devoir UI](https://github.com/Jeevons/profil-dev-compose-ui) dans un nouveau dépôt, avec son historique Git.
+
+[Dépôt public du devoir interactif](https://github.com/Jeevons/profil-dev-compose-interactif)
+
+## États gérés par l'application
+
+`ProfileUiState` regroupe les valeurs principales :
+
+- `searchQuery` : le texte saisi dans la recherche.
+- `showOnlyFavorites` : indique si le filtre favoris est actif.
+- `favoriteProjectIds` : les identifiants des projets favoris.
+- `projects` : la liste des projets actuellement visibles.
+
+Le compteur utilise la taille de `projects`. Il n'a pas besoin d'être stocké séparément.
+
+## État local
+
+J'ai conservé `contactVisible` dans le composable `ContactProfil`. Ce booléen indique seulement si la zone de contact est ouverte.
+Il utilise `rememberSaveable` pour garder ce choix après une rotation.
+Je ne l'ai pas mis dans le ViewModel parce qu'il concerne uniquement l'affichage de cette petite zone et n'intervient pas dans les projets ou les favoris.
+
+## State Hoisting
+
+`EcranProfil` reçoit les données à afficher et les actions sous forme de callbacks. Il ne conserve pas lui-même la recherche, le filtre ou les favoris, et ne récupère pas de ViewModel.
+Quand on saisit du texte, l'écran appelle `onSearchQueryChange`. Quand on clique sur un favori, la carte appelle le callback reçu du parent.
+Le petit état local du contact est placé dans un composable enfant, séparé de l'état principal.
+C'est pour cela que l'écran principal et `CarteProjet` sont stateless pour les données du portfolio.
+
+## ViewModel
+
+`ProfileViewModel` garde la liste complète des projets et gère les trois actions : modifier la recherche, changer le filtre et ajouter ou retirer un favori.
+Il calcule la liste à afficher en combinant la recherche et le filtre favoris.
+Il recalcule aussi cette liste quand on retire un favori : si le filtre est actif, le projet retiré disparaît immédiatement.
+
+## StateFlow
+
+Le ViewModel garde un `MutableStateFlow` privé et expose un `StateFlow` en lecture seule avec `asStateFlow()`.
+Une action produit une nouvelle version de `ProfileUiState` avec `update` et `copy`.
+
+`ProfileContainer` observe ce flux avec `collectAsState()` et transmet les valeurs à `EcranProfil`.
+Quand le flux change, Compose reçoit les nouvelles valeurs et met à jour l'affichage. Je modifie donc l'état dans le ViewModel, plutôt que de modifier directement les textes ou les cartes à l'écran.
+
+## Organisation du code
+
+Les fichiers Kotlin principaux sont dans `app/src/main/java/com/example/profildev/` :
+
+- `MainActivity.kt` lance le thème, le `Scaffold` et `ProfileContainer`.
+- `ProfileViewModel.kt` contient l'état principal et les actions de recherche et de favoris.
+- `ProfileUiState.kt` décrit les valeurs de l'écran dans une `data class`.
+- `ProfileContainer.kt` récupère le ViewModel, collecte son flux et transmet les valeurs et callbacks à l'écran.
+- `EcranProfil.kt` contient l'écran stateless, la fiche, les composants réutilisables et les previews.
+- `CarteProjet`, dans `EcranProfil.kt`, affiche un projet, son état favori et son bouton d'action.
+- `ContactProfil.kt` conserve le petit état local d'affichage du contact.
+- `Projet.kt` contient le modèle avec ses identifiants et la fonction locale `projetsDuProfil()`.
+- `ui/theme/` contient les deux palettes bleues, la typographie et les formes.
+
+## Captures d'écran
+
+Ces captures proviennent de l'application lancée sur un émulateur Android.
+La fiche défile verticalement pour accéder à tous les projets et au contact.
+
+Au lancement, tous les projets sont affichés et aucun n'est favori :
+
+<img src="images/profil-interactif.png" alt="Profil interactif avec la recherche et les deux projets affichés" width="300" />
+
+Ici, le filtre favoris est actif, un projet est visible et le contact est ouvert :
+
+<img src="images/favoris-contact.png" alt="Un projet favori affiché avec le compteur et les coordonnées ouvertes" width="300" />
+
+## Lancement et previews
+
+Ouvrir le dossier racine `profil-dev-compose-interactif` dans Android Studio, attendre la synchronisation Gradle puis lancer la configuration `app` avec ▶.
+L'application s'appelle « Profil interactif » et peut être installée à côté de la version précédente.
+
+Les deux previews sont dans `EcranProfil.kt`. Ouvrir ce fichier en mode Split et utiliser Build & Refresh :
+
+- `ProfilChefDeProjetPreview` : recherche vide, filtre désactivé, deux projets et aucun favori, en thème clair.
+- `ProfilFullStackPreview` : recherche « React », filtre favoris actif et un projet déjà favori pour un profil fictif, en thème sombre.
+
+Elles appellent directement `EcranProfil`, sans ViewModel. Les valeurs de recherche et de favoris sont fixes ; les callbacks correspondants sont vides.
+Le contact peut être ouvert et fermé en mode interactif grâce à son état local. Pour tester l'ensemble des actions, lancer l'application avec ▶.
+
+## Vérifications
+
+Trois tests dans `ProfileViewModelTest` vérifient la recherche, la combinaison recherche/favoris et la conservation des favoris pendant les recherches.
+Ils incluent le retrait d'un favori avec le filtre actif.
+
+Sur émulateur, les contrôles ont porté sur :
+
+- la recherche par titre, technologie et description, avec ou sans majuscules ;
+- l'ajout et le retrait d'un favori, le filtre et le compteur ;
+- le cas où aucun résultat ou aucun favori n'est disponible ;
+- l'affichage et le masquage du contact ;
+- la conservation du contact ouvert, du filtre et du favori après une rotation ;
+- les deux previews et le thème sombre avec texte agrandi.
+
+Les données principales sont conservées en mémoire par le ViewModel pendant la vie de l'écran. Les favoris ne sont pas enregistrés durablement.
+Le dossier `.etapes/` est un suivi local ignoré par Git.
+
+---
+
+<details>
+<summary>Historique conservé : entraînement, amélioration UI et étapes du devoir</summary>
+
 # Profil développeur Compose
 
 ## Description
@@ -184,3 +297,5 @@ Les deux previews de `EcranProfil.kt` appellent directement `EcranProfil`, sans 
 
 Les valeurs de recherche et de favoris y sont fixes et les callbacks associés sont vides : ces previews servent à comparer le rendu de deux états. Le bouton du contact peut fonctionner en mode interactif car son état est local à `ContactProfil`.
 Pour tester toutes les interactions, lancer l'application avec ▶.
+
+</details>
