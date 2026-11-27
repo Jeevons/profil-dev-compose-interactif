@@ -50,7 +50,6 @@ Ils prennent leurs données en paramètres au lieu d'avoir du texte écrit en du
 
 https://github.com/Jeevons/profil-dev-compose
 
-
 ---
 
 ## Évolution : devoir d’amélioration UI
@@ -123,8 +122,7 @@ Si le bouton est sous la zone visible, faire défiler l'application ou utiliser 
 
 Les captures suivantes montrent le même profil dans les deux thèmes, sur un émulateur Android.
 
-<img src="capture-clair.png" alt="Profil développeur en thème clair" width="300" />
-<img src="capture-sombre.png" alt="Profil développeur en thème sombre" width="300" />
+![Profil développeur en thème clair](capture-clair.png)![Profil développeur en thème sombre](capture-sombre.png)
 
 ### Quelles notions du chapitre Compose UI ont été réutilisées ?
 
@@ -136,15 +134,9 @@ Les données sont transmises aux composants réutilisables, comme `Competence` e
 - [Dépôt de cette version](https://github.com/Jeevons/profil-dev-compose-ui)
 - [Premier entraînement conservé](https://github.com/Jeevons/profil-dev-compose)
 
-
 ---
 
-## Nouveau devoir : Profil développeur interactif
-
-Ce nouveau projet repart de la version UI ci-dessus, avec tout son historique Git. Le dépôt précédent est conservé pour sa notation.
-
-- [Nouveau dépôt public](https://github.com/Jeevons/profil-dev-compose-interactif)
-- [Version UI précédente](https://github.com/Jeevons/profil-dev-compose-ui)
+## Évolution : Devoir profil développeur interactif
 
 ### Étape 1 : données et gestion de l'état
 
@@ -160,5 +152,18 @@ Trois tests unitaires vérifient ces comportements.
 Les dépendances Lifecycle et ViewModel Compose sont alignées sur `2.9.4`, la version sélectionnée pour rester cohérente avec les bibliothèques Compose du projet.
 L'application possède un identifiant distinct (`com.example.profildev.interactif`) et le nom « Profil interactif » pour pouvoir être installée à côté de la version précédente.
 
-Pour cette première étape, le ViewModel est préparé et testé. Le branchement de l'écran à ce ViewModel est prévu à l'étape 2.
+La première étape a préparé et testé le ViewModel. Son branchement à l'écran est réalisé à l'étape 2 ci-dessous.
 Le dossier `.etapes/` sert au suivi local et est ignoré par Git.
+
+### Étape 2 : rendre les projets interactifs
+
+`MainActivity` affiche maintenant `ProfileContainer`. Le conteneur récupère le ViewModel, collecte son `StateFlow` avec `collectAsState()` et fournit les valeurs et callbacks à `EcranProfil`.
+
+`EcranProfil` et `CarteProjet` affichent les valeurs reçues. Ils ne stockent ni la recherche, ni le filtre, ni la liste des favoris.
+La présentation et les composants existants se trouvent désormais dans `EcranProfil.kt`, pour garder `MainActivity` courte. Les deux previews sont aussi dans ce fichier.
+
+La section Projets contient un champ de recherche, un bouton pour basculer entre tous les projets et les favoris, et le nombre de projets visibles.
+Chaque carte possède un bouton et un cœur vide ou plein pour afficher son état favori. Les icônes sont des ressources vectorielles locales, comme les icônes déjà présentes dans le projet.
+
+Le compteur est calculé avec la taille de la liste reçue : il n'a pas besoin d'un état supplémentaire. Un message indique quand la recherche ne donne aucun résultat ou quand aucun projet n'est favori.
+Le contact sera rendu interactif avec un petit état local à l'étape 3.
